@@ -68,8 +68,8 @@ void Acceptor::handleRead()
     else
     {
         const int savedErrno = errno;
-        LOG_ERROR("%s : %s : %d accept error : %d", __FILE__, __FUNCTION__, __LINE__, errno);
-        if(errno == EMFILE)
+        LOG_ERROR("%s : %s : %d accept error : %d", __FILE__, __FUNCTION__, __LINE__, savedErrno);
+        if(savedErrno == EMFILE)
         {
             LOG_ERROR("%s : %s : %d sockfd reach limit", __FILE__, __FUNCTION__, __LINE__);
             ::close(m_idlefd);
