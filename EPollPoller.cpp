@@ -4,7 +4,6 @@
 #include <errno.h>
 #include <unistd.h>
 #include <string.h>
-#include <unistd.h>
 
 // 记录 Channel 在 epoll 中的三种状态
 const int kNew = -1; // 全新，尚未添加到 epoll 中

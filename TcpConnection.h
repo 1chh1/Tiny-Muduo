@@ -8,7 +8,6 @@
 #include <memory>
 #include <string>
 #include <atomic>
-#include <string>
 
 class Channel;
 class EventLoop;

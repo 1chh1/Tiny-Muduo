@@ -10,7 +10,7 @@ public:
     static const size_t kCheapPrepend = 8;
     static const size_t kInitialSize = 1024;
 
-    explicit Buffer(size_t initialSie = kInitialSize):m_buf(kCheapPrepend + initialSie), 
+    explicit Buffer(size_t initialSize = kInitialSize):m_buf(kCheapPrepend + initialSize), 
                                                       m_readindex(kCheapPrepend), 
                                                       m_writeindex(kCheapPrepend) {}
 

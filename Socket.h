@@ -14,7 +14,7 @@ public:
     int fd() const { return m_sockfd; }
     void bindAddress(const InetAddress& LocalAddr);
     void listen();
-    int accept(InetAddress* perrAddr);
+    int accept(InetAddress* peerAddr);
 
     void shutdownWrite();
 

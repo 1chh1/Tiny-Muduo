@@ -30,7 +30,7 @@ void Socket::listen()
     }
 }
 
-int Socket::accept(InetAddress* perrAddr)
+int Socket::accept(InetAddress* peerAddr)
 {
     sockaddr_in addr;
     socklen_t len = sizeof(addr);
@@ -38,7 +38,7 @@ int Socket::accept(InetAddress* perrAddr)
     int connfd = ::accept4(m_sockfd, (sockaddr*)&addr, &len, SOCK_NONBLOCK | SOCK_CLOEXEC);
     if(connfd >= 0)
     {
-        perrAddr->setSockAddr(addr);
+        peerAddr->setSockAddr(addr);
     }
     return connfd;
 }

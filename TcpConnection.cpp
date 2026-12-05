@@ -61,7 +61,8 @@ void TcpConnection::shutdown()
     if(m_status == kConnected)
     {
         setStatus(kDisconnecting);
-        m_loop->runInLoop(std::bind(&TcpConnection::shutdownInLoop, this));
+        TcpConnectionPtr self = shared_from_this();
+        m_loop->runInLoop([self, this]{ shutdownInLoop(); });
     }
 }
 
@@ -73,7 +74,10 @@ void TcpConnection::connectEstablished()
     m_channel->enableReading();
 
     // 新连接建立，执行回调
-    m_connectionCallBack(shared_from_this());
+    if(m_connectionCallBack)
+    {
+        m_connectionCallBack(shared_from_this());
+    }
 }
 
 // 连接销毁
@@ -91,7 +95,7 @@ void TcpConnection::connectDestroyed()
 
 void TcpConnection::handleRead(Timestamp receiveTime)
 {
-    if(m_status != kConnected)
+    if(m_status == kDisconnected)
     {
         return;
     }

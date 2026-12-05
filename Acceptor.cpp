@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 static int createNonblocking()
 {
@@ -65,9 +66,17 @@ void Acceptor::handleRead()
     else
     {
         LOG_ERROR("%s : %s : %d accept error : %d", __FILE__, __FUNCTION__, __LINE__, errno);
+        m_idlefd = ::open("/dev/null", O_RDONLY | O_CLOEXEC);
         if(errno == EMFILE)
         {
             LOG_ERROR("%s : %s : %d sockfd reach limit", __FILE__, __FUNCTION__, __LINE__);
+            ::close(m_idlefd);
+            int fd = ::accept(m_acceptSocket.fd(), NULL, NULL);
+            if(fd >= 0)
+            {
+                ::close(fd);
+            }
+            m_idlefd = ::open("/dev/null", O_RDONLY | O_CLOEXEC);
         }
     }
 }

@@ -53,7 +53,7 @@ void Channel::handleEvent(Timestamp receiveTime)
 // 根据 Poller 通知的 Channel 发生的具体事件，由 Channel 负责调用具体的回调操作
 void Channel::handleEventWithGuard(Timestamp receiveTime)
 {
-    LOG_INFO("channel handleEvent revents : %d", m_revents);
+    LOG_DEBUG("channel handleEvent revents : %d", m_revents);
 
     if((m_revents & EPOLLHUP) && !(m_revents & EPOLLIN))
     {
@@ -71,7 +71,7 @@ void Channel::handleEventWithGuard(Timestamp receiveTime)
         }
     }
 
-    if(m_revents & EPOLLIN)
+    if(m_revents & (EPOLLIN | EPOLLPRI))
     {
         if(m_readCallBack)
         {

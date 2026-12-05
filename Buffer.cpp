@@ -24,6 +24,7 @@ void Buffer::retrieveAll()
 
 std::string Buffer::retrieveAsString(size_t len)
 {
+    len = std::min(len, readableBytes());
     std::string res(peek(), len);
     retrieve(len); // 上一句把缓冲区中可读的数据读取出来，这一句是对缓冲区进行复位操作
     return res;
@@ -61,7 +62,7 @@ void Buffer::append(const char* data, size_t len)
 
 ssize_t Buffer::readfd(int fd, int* savederrno)
 {
-    char extrabuf[65536] = {0}; // 64K
+    char extrabuf[65536]; // 64K
     struct iovec vec[2];
     const size_t writeable = writeableBytes();
     vec[0].iov_base = begin() + m_writeindex;

@@ -1,6 +1,13 @@
 #include "TcpServer.h"
 #include <string.h>
 
+void defaultConnectionCallBack(const TcpConnectionPtr& conn) {}
+
+void defaultMessageCallBack(const TcpConnectionPtr&, Buffer* buf, Timestamp)
+{
+    buf->retrieveAll();
+}
+
 static EventLoop* CheckLoopNotNull(EventLoop* loop)
 {
     if(loop == nullptr)
@@ -15,8 +22,8 @@ TcpServer::TcpServer(EventLoop* loop, const InetAddress& listenAddr, const std::
                                                                                                             m_name(nameArg), 
                                                                                                             m_acceptor(new Acceptor(loop, listenAddr, op == kReusePort)), 
                                                                                                             m_threadPool(new EventLoopThreadPool(loop, m_name)), 
-                                                                                                            m_connectionCallBack(), 
-                                                                                                            m_messageCallBack(), 
+                                                                                                            m_connectionCallBack(defaultConnectionCallBack), 
+                                                                                                            m_messageCallBack(defaultMessageCallBack), 
                                                                                                             m_nextConnId(1), 
                                                                                                             m_started(0)                                                                                                               
 {

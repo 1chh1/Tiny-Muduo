@@ -30,4 +30,5 @@ private:
     Channel m_acceptChannel;
     NewConnectionCallBack m_newConnectionCallBack;
     bool m_listening;
+    int m_idlefd;
 };

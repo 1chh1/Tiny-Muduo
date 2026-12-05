@@ -37,5 +37,5 @@ void Logger::log(std::string msg)
     }
 
     // 打印时间和msg
-    std::cout << "TIME : " << Timestamp::now().toString() << ' ' << "Massage : " << msg << std::endl;
+    std::cout << "TIME : " << Timestamp::now().toString() << ' ' << "Message : " << msg << std::endl;
 }
