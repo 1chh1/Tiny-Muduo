@@ -20,7 +20,8 @@ static int createNonblocking()
 Acceptor::Acceptor(EventLoop* loop, const InetAddress& listenAddr, bool reuseport):m_loop(loop), 
                                                                                    m_acceptSocket(createNonblocking()), 
                                                                                    m_acceptChannel(loop, m_acceptSocket.fd()), 
-                                                                                   m_listening(false)
+                                                                                   m_listening(false), 
+                                                                                   m_idlefd(::open("/dev/null", O_RDONLY | O_CLOEXEC))
 {
     m_acceptSocket.setReuseAddr(true);
     if(reuseport)
@@ -35,6 +36,7 @@ Acceptor::~Acceptor()
 {
     m_acceptChannel.disableAll();
     m_acceptChannel.remove();
+    ::close(m_idlefd);
 }
 
 void Acceptor::listen()
@@ -65,8 +67,8 @@ void Acceptor::handleRead()
     }
     else
     {
+        const int savedErrno = errno;
         LOG_ERROR("%s : %s : %d accept error : %d", __FILE__, __FUNCTION__, __LINE__, errno);
-        m_idlefd = ::open("/dev/null", O_RDONLY | O_CLOEXEC);
         if(errno == EMFILE)
         {
             LOG_ERROR("%s : %s : %d sockfd reach limit", __FILE__, __FUNCTION__, __LINE__);

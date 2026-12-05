@@ -30,7 +30,7 @@ TcpConnection::TcpConnection(EventLoop* loop, const std::string nameArg, int soc
     m_channel->setReadCallBack(std::bind(&TcpConnection::handleRead, this, std::placeholders::_1));
     m_channel->setWriteCallBack(std::bind(&TcpConnection::handleWrite, this));
     m_channel->setCloseCallBack(std::bind(&TcpConnection::handleClose, this));
-    m_channel->setErrorCallBack(std::bind(&TcpConnection::handleClose, this));
+    m_channel->setErrorCallBack(std::bind(&TcpConnection::handleError, this));
     LOG_INFO("TcpConnection : %s at fd %d", m_name.c_str(), sockfd);
     m_socket->setKeepAlive(true);
 }
@@ -100,8 +100,8 @@ void TcpConnection::handleRead(Timestamp receiveTime)
         return;
     }
 
-    int saveErrno = 0;
-    ssize_t n = m_inputBuffer.readfd(m_channel->fd(), &saveErrno);
+    int savedErrno = 0;
+    ssize_t n = m_inputBuffer.readfd(m_channel->fd(), &savedErrno);
     if(n > 0)
     {
         if(m_messageCallBack)
@@ -116,7 +116,7 @@ void TcpConnection::handleRead(Timestamp receiveTime)
     }
     else
     {
-        errno = saveErrno;
+        errno = savedErrno;
         if(errno == EAGAIN || errno == EINTR)
         {
             return;

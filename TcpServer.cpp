@@ -1,11 +1,9 @@
 #include "TcpServer.h"
 #include <string.h>
 
-void defaultConnectionCallBack(const TcpConnectionPtr& conn) {}
-
-void defaultMessageCallBack(const TcpConnectionPtr&, Buffer* buf, Timestamp)
-{
-    buf->retrieveAll();
+namespace{
+    void defaultConnectionCallBack(const TcpConnectionPtr& conn) {}
+    void defaultMessageCallBack(const TcpConnectionPtr&, Buffer* buf, Timestamp) { buf->retrieveAll(); }
 }
 
 static EventLoop* CheckLoopNotNull(EventLoop* loop)
