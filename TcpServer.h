@@ -17,6 +17,9 @@
 #include "Socket.h"
 #include "TcpConnection.h"
 #include "Thread.h"
+#include "Timer.h"
+#include "TimerID.h"
+#include "TimerQueue.h"
 #include "Timestamp.h"
 #include <functional>
 #include <string>

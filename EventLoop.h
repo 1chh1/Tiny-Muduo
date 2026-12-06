@@ -3,6 +3,8 @@
 #include "noncopyable.h"
 #include "Timestamp.h"
 #include "CurrentThread.h"
+#include "Timer.h"
+#include "TimerID.h"
 #include <functional>
 #include <vector>
 #include <atomic>
@@ -11,6 +13,7 @@
 
 class Channel;
 class Poller;
+class TimerQueue;
 
 /*
 事件循环类
@@ -48,6 +51,18 @@ public:
     // 判断 EventLoop 对象是否在自己的线程里面
     bool isInLoopThread() const { return m_threadid == CurrentThread::tid(); }
 
+    // 定时器接口，在 when 指定的时间点执行一次
+    TimerID runAt(Timestamp when, TimerCallBack cb);
+
+    // 定时器接口，从现在开始，延迟 delay 秒后执行一次
+    TimerID runAfter(double delay, TimerCallBack cb);
+
+    // 定时器接口，延迟 interval 秒后第一次执行，之后每隔 interval 秒执行一次
+    TimerID runEvery(double interval, TimerCallBack cb);
+
+    // 定时器接口，取消一个定时任务
+    void cancel(TimerID timerid);
+
 private:
     void handleRead(); // wake up
     void doPendingFunctors(); // 执行回调
@@ -69,4 +84,6 @@ private:
     std::atomic_bool m_callingPendingFunctors; // 标识当前 loop 是否有需要执行的回调操作
     std::vector<Functor> m_pendingFunctors; // 存储 loop 需要执行的所有的回调操作
     std::mutex m_mutex; // 互斥锁，用来保护上面的 vector 容器的线程安全操作
+
+    std::unique_ptr<TimerQueue> m_timerQueue;
 };

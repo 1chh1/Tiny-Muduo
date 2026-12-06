@@ -2,6 +2,7 @@
 #include "Logger.h"
 #include "Poller.h"
 #include "Channel.h"
+#include "TimerQueue.h"
 #include <sys/eventfd.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -45,7 +46,8 @@ EventLoop::EventLoop():m_looping(false),
                        m_threadid(CurrentThread::tid()), 
                        m_poller(Poller::newDefaultPoller(this)), 
                        m_wakeupfd(createEventfd()), 
-                       m_wakeupChannel(new Channel(this, m_wakeupfd))
+                       m_wakeupChannel(new Channel(this, m_wakeupfd)), 
+                       m_timerQueue(new TimerQueue(this))
 {
     LOG_DEBUG("EventLoop created %p in thread %d", this, m_threadid);
     if(t_loopInThisThread)
@@ -192,4 +194,29 @@ void EventLoop::doPendingFunctors() // 执行回调
     }
 
     m_callingPendingFunctors = false;
+}
+
+TimerID EventLoop::runAt(Timestamp when, TimerCallBack cb)
+{
+    return m_timerQueue->addTimer(std::move(cb), when, 0.0);
+}
+
+    
+TimerID EventLoop::runAfter(double delay, TimerCallBack cb)
+{
+    Timestamp when = addTime(Timestamp::now(), delay);
+    return runAt(when, std::move(cb));
+}
+
+    
+TimerID EventLoop::runEvery(double interval, TimerCallBack cb)
+{
+    Timestamp when = addTime(Timestamp::now(), interval);
+    return m_timerQueue->addTimer(std::move(cb), when, interval);
+}
+
+    
+void EventLoop::cancel(TimerID timerid)
+{
+    m_timerQueue->cancel(timerid);
 }

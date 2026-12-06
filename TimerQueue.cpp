@@ -98,14 +98,8 @@ TimerID TimerQueue::addTimer(TimerCallBack cb, Timestamp when, double interval)
     // 创建定时任务对象
     Timer* timer = new Timer(std::move(cb), when, interval);
 
-    // 插入两套集合，并判断最近到期时间是否变化
-    bool check = insert(timer);
-
-    // 如果它成为新的最近任务，就重设内核闹钟
-    if(check)
-    {
-        resetimerfd(m_timerfd, timer->exp());
-    }
+    // 把真正的插入操作交给所属 EventLoop 线程
+    m_loop->runInLoop([this, timer](){ addTimerInLoop(timer); });
 
     // 返回任务身份
     return TimerID(timer, timer->seq());
@@ -210,6 +204,20 @@ void TimerQueue::reset(const std::vector<Entry>& exp, Timestamp now)
 }
 
 void TimerQueue::cancel(TimerID timerid)
+{
+    m_loop->runInLoop([this, timerid](){ cancelInLoop(timerid); });
+}
+
+void TimerQueue::addTimerInLoop(Timer* timer)
+{
+    bool check = insert(timer);
+    if(check)
+    {
+        resetimerfd(m_timerfd, timer->exp());
+    }
+}
+
+void TimerQueue::cancelInLoop(TimerID timerid)
 {
     if(timerid.m_timer == nullptr)
     {

@@ -43,6 +43,12 @@ private:
     // 把新 Timer 放入两套集合，返回值表示它是否成为了最近到期的任务
     bool insert(Timer* timer);
 
+    // 在所属 EventLoop 线程中真正添加任务
+    void addTimerInLoop(Timer* timer);
+
+    // 在所属 EventLoop 线程中真正取消任务
+    void cancelInLoop(TimerID timerid);
+
     EventLoop* m_loop; // 这个 TimerQueue 属于哪个 EventLoop
     const int m_timerfd;
     Channel m_timerfdchannel;
