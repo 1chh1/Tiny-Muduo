@@ -2,10 +2,6 @@
 #include <sys/time.h>
 #include <time.h>
 
-namespace{
-    const int64_t kMicroSecondsPerSecond = 1000 * 1000;
-}
-
 Timestamp::Timestamp():m_microSecondsSinceEpoch(0) {}
 
 Timestamp::Timestamp(int64_t microSecondsSinceEpoch):m_microSecondsSinceEpoch(microSecondsSinceEpoch) {}
