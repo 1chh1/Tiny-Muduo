@@ -92,7 +92,7 @@ Timestamp EPollPoller::poll(int timeout, ChannelList* activeChannels)
         fillActiveChannels(numEvents, activeChannels);
         if(numEvents == m_events.size())
         {
-            m_events.resize(m_events.size() * 2);
+            m_events.resize(m_events.size() * 2); // 缓冲区扩容
         }
     }
     else if(numEvents == 0)
@@ -101,13 +101,13 @@ Timestamp EPollPoller::poll(int timeout, ChannelList* activeChannels)
     }
     else
     {
-        if(saveErrno != EINTR)
+        if(saveErrno != EINTR) // EINTR = 被信号打断，属于正常现象，重试即可，把它当错误处理的话，服务器会被一个无关信号搞挂
         {
             errno = saveErrno;
             LOG_ERROR("func = %s => EPollPoller::poll() error", __FUNCTION__);
         }
     }
-    return now;
+    return now; // 返回的这一时刻会被当作业务的 receiveTime，所以要在 epoll_wait 返回后立刻取
 }
 
 void EPollPoller::fillActiveChannels(int numEvents, ChannelList* activeChannels) const
@@ -126,7 +126,7 @@ void EPollPoller::update(int op, Channel* channel)
     epoll_event event;
     memset(&event, 0, sizeof(event));
     event.events = channel->events();
-    event.data.ptr = channel;
+    event.data.ptr = channel; // 存 Channel 指针而不是 fd ，事件返回时可以直接 static_cast 回来，省掉一次哈希查找
     int fd = channel->fd();
 
     if(::epoll_ctl(m_epollfd, op, fd, &event) < 0)

@@ -15,7 +15,7 @@ class Socket;
 
 //TcpServer => Acceptor => 有一个新用户连接，通过 accept 函数拿到 connfd => TcpConnection 设置回调 => Channel => Poller => Channel 的回调操作
 class TcpConnection : noncopyable, 
-                      public std::enable_shared_from_this<TcpConnection>
+                      public std::enable_shared_from_this<TcpConnection> // 回调里需要把"自己"交出去
 {
 public:
     TcpConnection(EventLoop* loop, const std::string nameArg, int sockfd, const InetAddress& localAddr, const InetAddress& peerAddr);

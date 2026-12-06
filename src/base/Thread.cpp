@@ -18,7 +18,7 @@ Thread::~Thread()
 {
     if(m_started && !m_joined)
     {
-        m_thread->join(); // thread 类提供的设置分离线程的方法
+        m_thread->join(); // 必须 join 不能 detach ，m_func 是成员变量，子线程执行的是 this->m_func() ，detach 之后 Thread 对象先析构，子线程还在读成员会导致 use-after-free
     }
 }
 
@@ -26,13 +26,13 @@ void Thread::start() // 一个 Thread 对象，记录的就是一个新线程的
 {
     m_started = true;
     sem_t sem;
-    sem_init(&sem, false, 0);
+    sem_init(&sem, false, 0); // 第二个参数 0 表示线程间共享，初值 0
     // 开启线程
     m_thread = std::make_shared<std::thread>([&](){
         // 获取线程的 tid 值
-        m_tid = CurrentThread::tid();
+        m_tid = CurrentThread::tid(); // 只能由子线程自己取
 
-        sem_post(&sem);
+        sem_post(&sem); // 通知父线程 tid 已经写好了
 
         // 开启一个新线程，专门执行该线程函数
         m_func();

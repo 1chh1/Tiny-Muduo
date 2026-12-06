@@ -10,6 +10,9 @@ class EventLoop;
 /*
 Channel 理解为通道，封装了 sockfd 和其感兴趣的 event ，如 EPOLLIN、EPOLLOUT 事件
 还绑定了 Poller 监听返回的具体事件
+Channel 不拥有 fd
+也不做任何读写，它只是把 fd 的所有身份信息打包
+这样 epoll 的 data.ptr 可以直接存 Channel*，事件回来时零查找就能找到该调谁
 */
 class Channel : noncopyable{
 public:
@@ -54,7 +57,7 @@ public:
     }
     void set_revents(int rev)
     {
-        m_revents = rev;
+        m_revents = rev; // 由 Poller 在 fillActiveChannels 里写入
     }
 
     // 设置 fd 相应的事件状态

@@ -5,7 +5,7 @@
 // 获取日志唯一的实例对象
 Logger& Logger::instance()
 {
-    static Logger logger;
+    static Logger logger; // C++11 保证函数内静态变量的初始化是线程安全的
     return logger;
 }
 

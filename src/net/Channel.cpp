@@ -33,6 +33,12 @@ void Channel::remove()
     m_loop->removeChannel(this);
 }
 
+/*
+guard 要解决的
+读回调里业务把这条连接从 map 删了导致引用计数归零导致 TcpConnection 析构 导致 Channel 析构
+然后 handleEvent 继续往下执行写回调导致访问已析构的成员导致崩溃
+guard 让整个 handleEvent 期间对象至少被一个强引用托着
+*/
 void Channel::handleEvent(Timestamp receiveTime)
 {
     std::shared_ptr<void> guard;
@@ -55,7 +61,7 @@ void Channel::handleEventWithGuard(Timestamp receiveTime)
 {
     LOG_DEBUG("channel handleEvent revents : %d", m_revents);
 
-    if((m_revents & EPOLLHUP) && !(m_revents & EPOLLIN))
+    if((m_revents & EPOLLHUP) && !(m_revents & EPOLLIN)) // 加 !EPOLLIN 的原因，对端半关闭时内核常同时上报 IN | HUP ，意思是还有数据没读完，但对方不会再发了，这时应该先把剩余数据读完，所以有 IN 时先不关
     {
         if(m_closeCallBack)
         {
@@ -63,7 +69,7 @@ void Channel::handleEventWithGuard(Timestamp receiveTime)
         }
     }
 
-    if(m_revents & EPOLLERR)
+    if(m_revents & EPOLLERR) // EPOLLERR 不需要注册，内核会自动上报
     {
         if(m_errorCallBack)
         {

@@ -20,6 +20,12 @@ class TimerQueue;
 主要包含的两个大模块
 1. Channel
 2. Poller - epoll的抽象
+
+一句话，EventLoop = 一个线程 + 一个 epoll + 一个任务队列
+三个职责
+    跑循环 poll → handleEvent → doPendingFunctors
+    isInLoopThread 判定线程归属
+    跨线程投递 runInLoop / queueInLoop + eventfd 唤醒
 */
 class EventLoop : noncopyable{
 public:
@@ -85,5 +91,5 @@ private:
     std::vector<Functor> m_pendingFunctors; // 存储 loop 需要执行的所有的回调操作
     std::mutex m_mutex; // 互斥锁，用来保护上面的 vector 容器的线程安全操作
 
-    std::unique_ptr<TimerQueue> m_timerQueue;
+    std::unique_ptr<TimerQueue> m_timerQueue; // 定时器成员
 };

@@ -3,7 +3,7 @@
 
 EventLoopThread::EventLoopThread(const ThreadInitCallBack& cb, const std::string& name):m_loop(nullptr), 
                                                                                         m_exiting(false), 
-                                                                                        m_thread(std::bind(&EventLoopThread::threadFunc, this), name), 
+                                                                                        m_thread(std::bind(&EventLoopThread::threadFunc, this), name), // 注意，这里只是把函数绑定好存进 Thread ，并没有创建线程，真正的 std::thread 要等 startLoop() 里调 m_thread.start() 才诞生
                                                                                         m_callback(cb) {}
 
 EventLoopThread::~EventLoopThread()
@@ -11,8 +11,8 @@ EventLoopThread::~EventLoopThread()
     m_exiting = true;
     if(m_loop != nullptr)
     {
-        m_loop->quit();
-        m_thread.join();
+        m_loop->quit(); // 让子线程的 loop.loop() 结束
+        m_thread.join(); // 等子线程真正退出
     }
 }
 

@@ -29,9 +29,9 @@ private:
 
     bool m_started;
     bool m_joined;
-    std::shared_ptr<std::thread> m_thread;
-    pid_t m_tid;
+    std::shared_ptr<std::thread> m_thread; // 用堆上的 shared_ptr 存放 std::thread，为了把"线程对象的创建"推迟到 start()
+    pid_t m_tid; // 由子线程自己写入，构造时置 0
     ThreadFunc m_func;
     std::string m_name;
-    static std::atomic_int32_t m_numCreated;
+    static std::atomic_int32_t m_numCreated; // 多个线程可能同时创建 Thread，自增必须原子，否则会重名
 };

@@ -29,6 +29,11 @@ TcpServer::TcpServer(EventLoop* loop, const InetAddress& listenAddr, const std::
     m_acceptor->setNewConnectionCallBack(std::bind(&TcpServer::newConnection, this, std::placeholders::_1, std::placeholders::_2));
 }
 
+/*
+先拷贝一份强引用
+从 map 摘除
+投递到它自己的 ioloop 里去销毁
+*/
 TcpServer::~TcpServer()
 {
     for(auto& it : m_connections)

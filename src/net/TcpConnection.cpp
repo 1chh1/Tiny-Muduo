@@ -83,6 +83,9 @@ void TcpConnection::connectEstablished()
 // 连接销毁
 void TcpConnection::connectDestroyed()
 {
+    // 这里必须是 == kDisconnected ，不能写成 != kConnected
+    // 半关闭时读方向仍然开着，对端可能还在发数据
+    // 如果直接 return ，数据一个字节都没读走，LT 模式下 epoll_wait 会立刻再返回 → CPU 100% 忙循环
     if(m_status == kConnected)
     {
         setStatus(kDisconnected);
@@ -107,6 +110,8 @@ void TcpConnection::handleRead(Timestamp receiveTime)
         if(m_messageCallBack)
         {
             // 已建立连接的用户，有可读事件发生了，调用用户传入的回调
+            // 传 shared_from_this() 是为了让回调期间对象至少有一个强引用；
+            // Buffer* 是"借"给业务的，业务必须自己 retrieve 或拷贝走
             m_messageCallBack(shared_from_this(), &m_inputBuffer, receiveTime);
         }
     }
@@ -117,7 +122,7 @@ void TcpConnection::handleRead(Timestamp receiveTime)
     else
     {
         errno = savedErrno;
-        if(errno == EAGAIN || errno == EINTR)
+        if(errno == EAGAIN || errno == EINTR) // 这两个都不是错误，EAGAIN = 暂时没数据了，EINTR = 被信号打断
         {
             return;
         }
@@ -134,7 +139,8 @@ void TcpConnection::handleWrite()
         ssize_t n = m_outputBuffer.writefd(m_channel->fd(), &savedErrno);
         if(n > 0)
         {
-            m_outputBuffer.retrieve(n);
+            m_outputBuffer.retrieve(n); // 先摘掉已经发走的部分，readableBytes() 才是还剩多少
+            // 一次 handleWrite 只写一次不会漏，LT 模式下只要内核还有空位，EPOLLOUT 就会反复触发，handleWrite 就会被反复调用
             if(m_outputBuffer.readableBytes() == 0)
             {
                 m_channel->disableWriting();
@@ -143,7 +149,7 @@ void TcpConnection::handleWrite()
                     // 唤醒 m_loop 对应的 thread 线程，执行回调
                     m_loop->queueInLoop(std::bind(m_writeCompleteCallBack, shared_from_this()));
                 }
-                if(m_status == kDisconnecting)
+                if(m_status == kDisconnecting) // 之前调过 shutdown ，但当时还有数据没发完，所以先记着状态，现在缓冲写空了，才真正发 FIN
                 {
                     shutdownInLoop();
                 }
@@ -208,6 +214,8 @@ void TcpConnection::sendInLoop(const void* message, size_t len)
     }
 
     // 表示 channel 第一次开始写数据，而且缓冲区没有待发送数据
+    // 这个前置条件是"顺序性"的保证
+    // 只要已经有一点点积压，就不能直接 write ，否则新数据可能插到旧数据前面
     if(!m_channel->isWriting() && m_outputBuffer.readableBytes() == 0)
     {
         nwrite = ::write(m_channel->fd(), message, len);
@@ -223,10 +231,10 @@ void TcpConnection::sendInLoop(const void* message, size_t len)
         else
         {
             nwrite = 0;
-            if(errno != EWOULDBLOCK)
+            if(errno != EWOULDBLOCK) // 内核发送缓冲满，属于正常状态，不算错误
             {
                 LOG_ERROR("TcpConnection::sendInLoop error from %s", __FUNCTION__);
-                if(errno == EPIPE || errno == ECONNRESET)
+                if(errno == EPIPE || errno == ECONNRESET) // 对端已经关闭连接，再怎么重试也没意义，剩余数据直接丢弃
                 {
                     faultError = true;
                 }
@@ -239,14 +247,20 @@ void TcpConnection::sendInLoop(const void* message, size_t len)
     {
         // 目前发送缓冲区剩余的待发送数据的长度
         size_t oldlen = m_outputBuffer.readableBytes();
+        // 加 oldlen < HWM 的原因
+        // 只在"从线下跨到线上"的那一刻通知一次
+        // 否则每次 send 都会触发，回调会被刷屏
         if(oldlen + remaining >= m_highWaterMark && oldlen < m_highWaterMark && m_highWaterMarkCallBack)
         {
             m_loop->queueInLoop(std::bind(m_highWaterMarkCallBack, shared_from_this(), oldlen + remaining));
         }
         m_outputBuffer.append((char*)(message) + nwrite, remaining);
-        if(!m_channel->isWriting())
+        if(!m_channel->isWriting()) // 缓冲空了才发 FIN ，否则会把没发完的数据截断
         {
-            m_channel->enableWriting(); // 这里一定要注册 channel 的写事件，否则 poller 不会给 channel 通知 EPOLLOUT
+            // 这里一定要注册 channel 的写事件，否则 poller 不会给 channel 通知 EPOLLOUT
+            // 先 append 再 enableWriting ，反过来的话，刚注册写事件就可能立刻触发 EPOLLOUT
+            // handleWrite 去取数据却发现缓冲是空的
+            m_channel->enableWriting();
         }
     }
 }

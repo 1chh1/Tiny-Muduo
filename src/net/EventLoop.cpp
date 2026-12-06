@@ -16,6 +16,11 @@ __thread EventLoop* t_loopInThisThread = nullptr;
 // 定义默认的 Poller I/O 复用接口的超时时间
 const int kPollTimeMs = 10000;
 
+/*
+向一个已被对端关闭的 socket 写数据，内核会先发 SIGPIPE ，默认动作是"终止进程"
+服务器上客户端提前断开是家常便饭，不忽略它就会莫名其妙死掉
+这里用全局对象在 main 之前构造，保证任何一次 write 之前就已经忽略
+*/
 namespace{
     class IgnoreSigPipe
     {
@@ -32,6 +37,8 @@ namespace{
 // 创建 wakeupfd ，用来唤醒 subReactor 处理新来的 Channel
 int createEventfd()
 {
+    // EFD_NONBLOCK，读不到时返回 EAGAIN ，不阻塞
+    // EFD_CLOEXEC，fork + exec 时不把该 fd 继承给子进程
     int evtfd = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
     if(evtfd < 0)
     {
@@ -62,14 +69,14 @@ EventLoop::EventLoop():m_looping(false),
     // 设置 wakeupfd 的事件类型以及发生事件后的回调操作
     m_wakeupChannel->setReadCallBack(std::bind(&EventLoop::handleRead, this));
     // 每一个 EventLoop 都将监听 wakeupChannel 的 EPOLLIN 读事件
-    m_wakeupChannel->enableReading();
+    m_wakeupChannel->enableReading(); // 把 eventfd 注册进本 loop 的 epoll；从这一刻起，别的线程才能叫醒它
 }
 
 EventLoop::~EventLoop()
 {
     m_wakeupChannel->disableAll();
     m_wakeupChannel->remove();
-    ::close(m_wakeupfd);
+    ::close(m_wakeupfd); // 顺序，先从 epoll 摘除，再 close fd
     t_loopInThisThread = nullptr;
 }
 
@@ -93,7 +100,7 @@ void EventLoop::loop()
 
     while(!m_quit)
     {
-        m_activeChannels.clear();
+        m_activeChannels.clear(); // poll 是追加填充，不清会积累上一轮的 Channel ，导致重复处理
         // 监听两类 fd ，一种是 client 的 fd ，一种是 wakeupfd
         m_pollReturnTime = m_poller->poll(kPollTimeMs, &m_activeChannels);
         for(Channel* channel : m_activeChannels)

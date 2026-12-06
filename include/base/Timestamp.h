@@ -10,15 +10,15 @@ private:
 
 public:
     Timestamp();
-    explicit Timestamp(int64_t microSecondsSinceEpoch);
+    explicit Timestamp(int64_t microSecondsSinceEpoch); // explicit 防止隐式转换
 
     static Timestamp now(); // 获取当前时间
 
-    std::string toString() const; // 将时间转为可读格式
+    std::string toString() const; // 将时间转为可读格式，必须 const ，否则 Timestamp::now().toString() 这种"临时对象调用"编译不过
 
-    int64_t microSecondsSinceEpoch() const { return m_microSecondsSinceEpoch; }
+    int64_t microSecondsSinceEpoch() const { return m_microSecondsSinceEpoch; } // 暴露内部值，供定时器做整数算术
 
-    static const int64_t kMicroSecondsPerSecond = 1000 * 1000;
+    static const int64_t kMicroSecondsPerSecond = 1000 * 1000; // 单位换算常量
 };
 
 // 比较两个时间点的先后

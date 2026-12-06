@@ -1,3 +1,4 @@
+// 集中定义所有回调类型别名
 #pragma once
 
 #include <memory>

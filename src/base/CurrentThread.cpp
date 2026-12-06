@@ -3,7 +3,7 @@
 #include <sys/syscall.h>
 
 namespace CurrentThread{
-    __thread int t_cachetid = 0;
+    __thread int t_cachetid = 0; // 初值 0 表示"这个线程还没查过自己的 tid"
 
     void cachetid()
     {

@@ -21,7 +21,7 @@ Acceptor::Acceptor(EventLoop* loop, const InetAddress& listenAddr, bool reusepor
                                                                                    m_acceptSocket(createNonblocking()), 
                                                                                    m_acceptChannel(loop, m_acceptSocket.fd()), 
                                                                                    m_listening(false), 
-                                                                                   m_idlefd(::open("/dev/null", O_RDONLY | O_CLOEXEC))
+                                                                                   m_idlefd(::open("/dev/null", O_RDONLY | O_CLOEXEC)) // 启动时就预留一个 fd
 {
     m_acceptSocket.setReuseAddr(true);
     if(reuseport)

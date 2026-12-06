@@ -9,7 +9,7 @@ Timestamp::Timestamp(int64_t microSecondsSinceEpoch):m_microSecondsSinceEpoch(mi
 Timestamp Timestamp::now() // 获取当前时间
 {
     struct timeval tv;
-    ::gettimeofday(&tv, nullptr);
+    ::gettimeofday(&tv, nullptr); // 第二个参数是时区，传 nullptr 表示不关心
     return Timestamp(static_cast<int64_t>((tv.tv_sec) * kMicroSecondsPerSecond + tv.tv_usec));
 }
 

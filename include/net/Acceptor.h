@@ -8,6 +8,11 @@
 class EventLoop;
 class InetAddress;
 
+/*
+把 listenfd 包装成一个 Channel ，让接受连接也走事件驱动
+listenfd 可读 == 有新连接待 accept
+这样框架里不需要为 accept 写任何特殊分支，它和普通读写事件长得一模一样
+*/
 class Acceptor : noncopyable{
 public:
     using NewConnectionCallBack = std::function<void(int sockfd, const InetAddress&)>;
@@ -30,5 +35,5 @@ private:
     Channel m_acceptChannel;
     NewConnectionCallBack m_newConnectionCallBack;
     bool m_listening;
-    int m_idlefd;
+    int m_idlefd; // 预留的备用 fd ，平时占着不用，fd 耗尽时靠它腾出名额，避免 accept 忙循环
 };
