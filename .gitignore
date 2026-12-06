@@ -1,5 +1,8 @@
+build/
+lib/
+bin/
 exam/client/
-exam/epollexam.cpp
+exam/epoll_server.cpp
 exam/epoll_server
 exam/muduo_server
-exam/mymuduo_server
+exam/tinymuduo_server
