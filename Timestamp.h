@@ -30,7 +30,7 @@ inline bool operator<(Timestamp lhs, Timestamp rhs)
 // 判断两个时间点是否相同
 inline bool operator==(Timestamp lhs, Timestamp rhs)
 {
-    return lhs.microSecondsSinceEpoch() < rhs.microSecondsSinceEpoch();
+    return lhs.microSecondsSinceEpoch() == rhs.microSecondsSinceEpoch();
 }
 
 // 计算某个时间点再过 seconds 秒后的时间

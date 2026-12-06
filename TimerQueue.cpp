@@ -194,12 +194,11 @@ void TimerQueue::reset(const std::vector<Entry>& exp, Timestamp now)
             // 一次性任务，或者已被取消的周期任务
             delete timer;
         }
-
-        // 根据当前剩余任务中的最近一个，重设内核闹钟
-        if(!m_Timers.empty())
-        {
-            resetimerfd(m_timerfd, m_Timers.begin()->first);
-        }
+    }
+    // 根据当前剩余任务中的最近一个，重设内核闹钟
+    if(!m_Timers.empty())
+    {
+        resetimerfd(m_timerfd, m_Timers.begin()->first);
     }
 }
 
