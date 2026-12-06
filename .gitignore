@@ -1,6 +1,5 @@
-build/
-lib/
-exam/client/client
+exam/client/
 exam/epollexam.cpp
 exam/epoll_server
 exam/muduo_server
+exam/mymuduo_server

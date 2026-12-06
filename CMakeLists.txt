@@ -1,12 +1,8 @@
 cmake_minimum_required(VERSION 3.15)
-project(mymuduo)
-
-# mymuduo最终编译成so动态库，设置动态库的路径，放在根目录的lib文件夹下面
+project(Tiny-Muduo)
+set(CMAKE_CXX_STANDARD 11)
 set(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)
-# 设置调试信息
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
-
-# 定义参与编译的源代码文件
-aux_source_directory(. SRC_LIST)
-# 编译生成动态库
-add_library(mymuduo SHARED ${SRC_LIST})
+file(GLOB_RECURSE SRC_LIST ${CMAKE_SOURCE_DIR}/src/*.cpp)
+add_library(tinymuduo SHARED ${SRC_LIST})
+target_include_directories(tinymuduo PUBLIC ${CMAKE_SOURCE_DIR}/include/base ${CMAKE_SOURCE_DIR}/include/net)
+target_link_libraries(tinymuduo pthread)
