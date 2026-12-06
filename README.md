@@ -3,6 +3,9 @@
 一个手写的 C++11 网络库，实现 **主从 Reactor + one loop per thread**，
 参考陈硕《Linux 多线程服务器编程》中的 muduo，去 boost、纯标准库实现。
 
+## 详细教学
+在我的博客：https://blog.csdn.net/chhzero/article/details/171947148
+
 ## 特性
 
 - **epoll 事件驱动**（水平触发 LT），`data.ptr` 直接回指 Channel，事件分发零查找
