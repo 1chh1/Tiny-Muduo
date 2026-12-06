@@ -30,14 +30,14 @@ cd Tiny-Muduo
 
 mkdir -p build && cd build
 cmake ..
-make -j4
+make
 ```
 
 产物：`lib/libtinymuduo.so`
 
 ## 写一个自己的服务器
 
-先看示例：[`exam/tinymuduo_server.cpp`](exam/tinymuduo_server.cpp)（回声服务器，约 70 行）。
+先看示例：[`exam/tinymuduo_server.cpp`](exam/tinymuduo_server.cpp)（回声服务器，约 70 行）
 
 编译命令（在仓库根目录执行）：
 
@@ -45,38 +45,13 @@ make -j4
 g++ -std=c++11 exam/tinymuduo_server.cpp \
     -o exam/tinymuduo_server \
     -Iinclude/base -Iinclude/net \
-    -Llib -ltinymuduo -pthread \
-    -Wl,-rpath,'$ORIGIN/../lib'
+    -Llib -ltinymuduo -pthread
 ```
-
-**三个要点：**
-
-1. **两个 `-I`**：头文件按 `base/` 和 `net/` 分层存放，但 include 语句仍是不带路径的
-   （`#include "TcpServer.h"`），所以两个目录都要加。
-   如果你把 include 改成 `#include "net/TcpServer.h"`，只需 `-Iinclude`。
-2. **`-Llib -ltinymuduo`**：链接时找库。
-3. **`-Wl,-rpath,'$ORIGIN/../lib'`**：运行时找库。
-   不加的话运行会报 `cannot open shared object file`，需要改成：
-   `LD_LIBRARY_PATH=lib ./exam/tinymuduo_server`
 
 ## 运行
 
 ```bash
-./exam/tinymuduo_server 6000
-```
-
-另开一个终端：
-
-```bash
-printf 'hello tinymuduo\n' | nc -q 1 127.0.0.1 6000
-```
-
-期望输出：
-
-```
-[+] 127.0.0.1:53210 -> 127.0.0.1:6000  name=EchoServer-0.0.0.0:6000#1
-[recv] 16 字节 @ 2026/12/06 15:00:00 : hello tinymuduo
-[-] 127.0.0.1:53210  name=EchoServer-0.0.0.0:6000#1
+LD_LIBRARY_PATH=../lib ./tinymuduo_server 6000
 ```
 
 ## 最小使用示例
@@ -96,7 +71,7 @@ int main()
         conn->send(buf->retrieveAllAsString());   // 原样回发
     });
 
-    server.setThreadNum(2);   // 0 = 单线程（方便调试）
+    server.setThreadNum(2);
     server.start();
     loop.loop();
 }
