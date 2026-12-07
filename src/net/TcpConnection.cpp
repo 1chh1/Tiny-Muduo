@@ -31,7 +31,7 @@ TcpConnection::TcpConnection(EventLoop* loop, const std::string nameArg, int soc
     m_channel->setWriteCallBack(std::bind(&TcpConnection::handleWrite, this));
     m_channel->setCloseCallBack(std::bind(&TcpConnection::handleClose, this));
     m_channel->setErrorCallBack(std::bind(&TcpConnection::handleError, this));
-    LOG_INFO("TcpConnection : %s at fd %d", m_name.c_str(), sockfd);
+    LOG_DEBUG("TcpConnection : %s at fd %d", m_name.c_str(), sockfd);
     m_socket->setKeepAlive(true);
 }
 
@@ -168,7 +168,7 @@ void TcpConnection::handleWrite()
 
 void TcpConnection::handleClose()
 {
-    LOG_INFO("fd = %d  status = %d", m_channel->fd(), static_cast<int>(m_status));
+    LOG_DEBUG("fd = %d  status = %d", m_channel->fd(), static_cast<int>(m_status));
     setStatus(kDisconnected);
     m_channel->disableAll();
 

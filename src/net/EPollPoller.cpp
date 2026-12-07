@@ -30,7 +30,7 @@ EPollPoller::~EPollPoller()
 void EPollPoller::updateChannel(Channel* channel)
 {
     const int index = channel->index(); // 获取该 Channel 当前在 epoll 中的状态
-    LOG_INFO("func = %s => fd = %d  events = %d  index = %d", __FUNCTION__, channel->fd(), channel->events(), index);
+    LOG_DEBUG("func = %s => fd = %d  events = %d  index = %d", __FUNCTION__, channel->fd(), channel->events(), index);
 
     // 1. 如果是全新创建，或者之前被删除过的，需要重新添加
     if(index == kNew || index == kDeleted)
@@ -65,7 +65,7 @@ void EPollPoller::removeChannel(Channel* channel)
     int fd = channel->fd();
     m_channels.erase(fd);
 
-    LOG_INFO("func = %s => fd = %d", __FUNCTION__, channel->fd());
+    LOG_DEBUG("func = %s => fd = %d", __FUNCTION__, channel->fd());
 
     int index = channel->index();
     if(index == kAdded) // 如果它还在 epoll 里，从内核中移除

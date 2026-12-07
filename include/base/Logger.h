@@ -6,40 +6,32 @@
 // 定义宏
 #define LOG_INFO(LogmsgFormat, ...) \
     do{ \
-        Logger& logger = Logger::instance(); \
-        logger.setLogLevel(INFO); \
         char buf[1024] = {0}; \
         snprintf(buf, 1024, LogmsgFormat, ##__VA_ARGS__); \
-        logger.log(buf); \
+        Logger::instance().log(INFO, buf); \
     }while(0)
 
 #define LOG_ERROR(LogmsgFormat, ...) \
     do{ \
-        Logger& logger = Logger::instance(); \
-        logger.setLogLevel(ERROR); \
         char buf[1024] = {0}; \
         snprintf(buf, 1024, LogmsgFormat, ##__VA_ARGS__); \
-        logger.log(buf); \
+        Logger::instance().log(ERROR, buf); \
     }while(0)
 
 #define LOG_FATAL(LogmsgFormat, ...) \
     do{ \
-        Logger& logger = Logger::instance(); \
-        logger.setLogLevel(FATAL); \
         char buf[1024] = {0}; \
         snprintf(buf, 1024, LogmsgFormat, ##__VA_ARGS__); \
-        logger.log(buf); \
+        Logger::instance().log(FATAL, buf); \
         exit(-1); \
     }while(0)
 
 #ifdef DEBUG_WORK
     #define LOG_DEBUG(LogmsgFormat, ...) \
         do{ \
-            Logger& logger = Logger::instance(); \
-            logger.setLogLevel(DEBUG); \
             char buf[1024] = {0}; \
             snprintf(buf, 1024, LogmsgFormat, ##__VA_ARGS__); \
-            logger.log(buf); \
+            Logger::instance().log(DEBUG, buf); \
         }while(0)
 #else
     #define LOG_DEBUG(LogmsgFormat, ...)
@@ -63,16 +55,12 @@ enum LogLevel{
 // 输出一个日志类
 class Logger : noncopyable{
 private:
-    int m_LogLevel;
     Logger() = default;
 
 public:
     // 获取日志唯一的实例对象
     static Logger& instance();
 
-    // 设置日志级别
-    void setLogLevel(int level);
-
     // 写日志
-    void log(std::string msg);
+    void log(int level, std::string msg);
 };

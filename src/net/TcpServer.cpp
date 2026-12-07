@@ -68,7 +68,7 @@ void TcpServer::newConnection(int sockfd, const InetAddress& peerAddr)
     m_nextConnId++;
     std::string connName = m_name + buf;
 
-    LOG_INFO("TcpServer::newConnection [%s] - new connection [%s] from %s", m_name.c_str(), connName.c_str(), peerAddr.toIPPort().c_str());
+    LOG_DEBUG("TcpServer::newConnection [%s] - new connection [%s] from %s", m_name.c_str(), connName.c_str(), peerAddr.toIPPort().c_str());
 
     // 通过 sockfd 获取其绑定的本机的 IP 和端口信息
     sockaddr_in tlocal;
@@ -104,7 +104,7 @@ void TcpServer::removeConnection(const TcpConnectionPtr& conn)
 
 void TcpServer::removeConnectionInLoop(const TcpConnectionPtr& conn)
 {
-    LOG_INFO("TcpServer::removeConnectionInLoop [%s] - connection %s", m_name.c_str(), conn->name().c_str());
+    LOG_DEBUG("TcpServer::removeConnectionInLoop [%s] - connection %s", m_name.c_str(), conn->name().c_str());
 
     size_t n = m_connections.erase(conn->name());
 

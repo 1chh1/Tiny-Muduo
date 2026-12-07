@@ -17,7 +17,8 @@ std::string Timestamp::toString() const
 {
     char buf[128] = {0};
     time_t seconds = static_cast<time_t>(m_microSecondsSinceEpoch / kMicroSecondsPerSecond);
-    tm* tm_time = localtime(&seconds);
+    struct tm tm_buf; // 自己提供缓冲区，走栈，天然线程安全
+    tm* tm_time = ::localtime_r(&seconds, &tm_buf);
     snprintf(buf, 128, "%4d/%02d/%02d %02d:%02d:%02d",
         tm_time->tm_year + 1900,
         tm_time->tm_mon + 1,
