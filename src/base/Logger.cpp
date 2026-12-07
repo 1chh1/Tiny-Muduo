@@ -37,7 +37,7 @@ void Logger::log(int level, std::string msg)
 {
     // 现在本地栈上拼出完整一行，不加锁
     char line[1024];
-    snprintf(line, sizeof(line), "[%s] TIME : %s Message : %s\n", levelName(level), Timestamp::now().toString().c_str(), msg);
+    snprintf(line, sizeof(line), "[%s] TIME : %s Message : %s\n", levelName(level), Timestamp::now().toString().c_str(), msg.c_str());
 
     // 加锁
     std::lock_guard<std::mutex> lock(m_mutex);
