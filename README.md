@@ -28,7 +28,7 @@
 ## 编译
 
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/1chh1/Tiny-Muduo.git
 cd Tiny-Muduo
 
 mkdir -p build && cd build
