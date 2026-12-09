@@ -5,6 +5,7 @@
 #include "InetAddress.h"
 #include <mutex>
 #include <string>
+#include <atomic>
 
 class EventLoop;
 class Connector;
@@ -54,8 +55,8 @@ private:
     MessageCallBack m_messageCallBack;
     WriteCompleteCallBack m_writeCompleteCallBack;
 
-    bool m_retry;    // 允许自动重连吗
-    bool m_connect;  // 当前想不想连
+    std::atomic<bool> m_retry;    // 允许自动重连吗
+    std::atomic<bool> m_connect;  // 当前想不想连
     int m_nextConnID;
 
     mutable std::mutex m_mutex;

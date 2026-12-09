@@ -124,7 +124,7 @@ void Connector::handleWrite()
             setStatus(kConnected);
             if(m_connect)
             {
-                setStatus(kConnected);
+                m_retryDelayMs = kInitRetryDelayMs;
                 if(m_newConnectionCallBack)
                 {
                     m_newConnectionCallBack(sockfd); // fd 交出去

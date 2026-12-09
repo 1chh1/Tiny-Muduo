@@ -24,7 +24,16 @@ namespace detail{
     }
 }
 
-TcpClient::TcpClient(EventLoop* loop, const InetAddress& serverAddr, const std::string& nameArg):m_loop(loop),
+static EventLoop* CheckLoopNotNull(EventLoop* loop)
+{
+    if(loop == nullptr)
+    {
+        LOG_FATAL("%s : %s : %d  mainloop is null !", __FILE__, __FUNCTION__, __LINE__);
+    }
+    return loop;
+}
+
+TcpClient::TcpClient(EventLoop* loop, const InetAddress& serverAddr, const std::string& nameArg):m_loop(CheckLoopNotNull(loop)),
                                                                                                  m_connector(new Connector(loop, serverAddr)),
                                                                                                  m_name(nameArg),
                                                                                                  m_connectionCallBack(defaultConnectionCallBack),
@@ -160,6 +169,6 @@ bool TcpClient::inLoopThread(const char* func) const
     {
         return true;
     }
-    LOG_ERROR("Connector::%s [%p] called in wrong thread", func, this);
+    LOG_ERROR("TcpClient::%s [%p] called in wrong thread", func, this);
     return false;
 }

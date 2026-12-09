@@ -4,6 +4,7 @@
 #include "InetAddress.h"
 #include <functional>
 #include <memory>
+#include <atomic>
 
 class EventLoop;
 class Channel;
@@ -53,7 +54,7 @@ private:
 
     EventLoop* m_loop;
     InetAddress m_serverAddr;
-    bool m_connect; // 当前用户还想不想连
+    std::atomic<bool> m_connect; // 当前用户还想不想连
     Status m_state;
     std::unique_ptr<Channel> m_channel;
     NewConnectionCallBack m_newConnectionCallBack;
