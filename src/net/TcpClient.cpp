@@ -1,4 +1,5 @@
 #include "TcpClient.h"
+#include "Connector.h"
 #include "EventLoop.h"
 #include "TcpConnection.h"
 #include "SocketsTool.h"

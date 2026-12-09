@@ -2,12 +2,12 @@
 
 #include "noncopyable.h"
 #include "CallBack.h"
-#include "Connector.h"
 #include "InetAddress.h"
 #include <mutex>
 #include <string>
 
 class EventLoop;
+class Connector;
 
 using ConnectorPtr = std::shared_ptr<Connector>;
 
