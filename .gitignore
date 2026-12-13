@@ -1,8 +1,8 @@
 build/
 lib/
 bin/
-exam/client/
-exam/epoll_server.cpp
-exam/epoll_server
-exam/muduo_server
-exam/tinymuduo_server
+example/client/
+example/epoll_server.cpp
+example/epoll_server
+example/muduo_server
+example/tinymuduo_server
