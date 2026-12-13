@@ -26,9 +26,30 @@ using namespace placeholders;
 */
 
 class ChatServer{
+public:
+    ChatServer(EventLoop* loop, // 事件循环
+                const InetAddress& listenAddr, // IP + Port
+                const string& nameArg) //  服务器的名字
+        :m_server(loop, listenAddr, nameArg), m_loop(loop)
+    {
+        // 给服务器注册用户连接的创建和断开回调
+        m_server.setConnectionCallback(std::bind(&ChatServer::onConnection, this, _1));
+
+        // 给服务器注册用户读写事件回调
+        m_server.setMessageCallback(std::bind(&ChatServer::onMessage, this, _1, _2, _3));
+
+        m_server.setThreadNum(4);
+    }
+
+    // 开启事件循环
+    void start()
+    {
+        m_server.start();
+    }
+    
 private:
-    TcpServer _server; // #1
-    EventLoop* _loop; // #2 epoll
+    TcpServer m_server; // #1
+    EventLoop* m_loop; // #2 epoll
     void onConnection(const TcpConnectionPtr& conn) // 专门处理用户的连接/创建/断开
     {
         if(conn->connected())
@@ -51,27 +72,6 @@ private:
         string buf = buffer->retrieveAllAsString();
         cout << "recv data : " << buf << " time : " << time.toString() << endl;
         conn->send(buf);
-    }
-public:
-    ChatServer(EventLoop* loop, // 事件循环
-               const InetAddress& listenAddr, // IP + Port
-               const string& nameArg) //  服务器的名字
-        :_server(loop, listenAddr, nameArg), _loop(loop)
-    {
-        // 给服务器注册用户连接的创建和断开回调
-        _server.setConnectionCallback(std::bind(&ChatServer::onConnection, this, _1));
-
-        // 给服务器注册用户读写事件回调
-        _server.setMessageCallback(std::bind(&ChatServer::onMessage, this, _1, _2, _3));
-
-        // 设置服务器端的线程数量 1个I/O线程 3个worker线程
-        _server.setThreadNum(4);
-    }
-
-    // 开启事件循环
-    void start()
-    {
-        _server.start();
     }
 };
 
