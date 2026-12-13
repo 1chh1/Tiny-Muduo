@@ -86,11 +86,11 @@ int main()
 Tiny-Muduo/
 ├── include/
 │   ├── base/        时间、日志、线程等与网络无关的设施
-│   └── net/         事件循环、连接、缓冲、定时器
+│   └── net/         事件循环、连接、缓冲、定时器、客户端
 ├── src/
 │   ├── base/
 │   └── net/
-├── exam/            使用示例（回声服务器）
+├── example/            使用示例
 └── CMakeLists.txt
 ```
 
